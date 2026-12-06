@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>C. Burton</title>
+    <script type="module" src="src/main.js"></script>
+    <style>
+      :root {
+        --clr-txt: #191919;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: sans-serif;
+        font-size: 1.25rem;
+      }
+
+      body {
+        min-height: 100vh;
+        padding: 2rem;
+        color: var(--clr-txt);
+        background:
+          linear-gradient(#eceff4, #eceff4 6px, transparent 6px, transparent),
+          fixed linear-gradient(transparent, #fff 70%),
+          fixed
+            repeating-linear-gradient(
+              #efefef,
+              #efefef 1px,
+              transparent 1px,
+              transparent 40px
+            ),
+          fixed
+            repeating-linear-gradient(
+              to right,
+              #efefef,
+              #efefef 1px,
+              transparent 1px,
+              transparent 40px
+            )
+            #fff;
+      }
+
+      a {
+        text-decoration: none;
+        color: currentColor;
+      }
+
+      h1 {
+        margin-bottom: 3rem;
+        text-align: center;
+      }
+
+      ul {
+        list-style: none;
+      }
+      nav {
+        max-width: 90vw;
+        margin: 1rem auto;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+
+        gap: 1rem;
+      }
+
+      .cards li {
+        counter-increment: card;
+        position: relative;
+      }
+
+      .card {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        aspect-ratio: 3/2;
+        padding: 1rem;
+
+        background: #fefefe;
+
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        border-radius: 0.5rem;
+        text-align: center;
+      }
+
+      .card li::after {
+        content: counter(card);
+        position: absolute;
+
+        bottom: 0;
+        right: 0;
+        color: #e4e4e4c3;
+        font-size: 5rem;
+        font-weight: bold;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+      }
+
+      .card:hover {
+        transform: scale(1.05);
+        transition: transform 0.3s;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>A-Frame VR World Carl BURTON like</h1>
+      <div class="container">
+        <nav class="nav">
+          <ul class="cards">
+            <li>
+              <a class="card" href="exemples/index1.html">Exemple 1</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/index2.html">Exemple 2</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/index3.html">Exemple 3</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/index4.html">Exemple 4</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/index5.html">Exemple 5</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/index5bis.html">Exemple 5 Bis</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/index5ter.html">Exemple 5 Ter</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/index6.html">Exemple 6</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/index6ter.html">Exemple 6 Ter</a>
+            </li>
+          </ul>
+        </nav>
+        <nav class="nav">
+          <ul class="cards">
+            <li>
+              <a class="card" href="exemples/indexPlus.html">Plus 1</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/indexPlus2.html">Plus 2</a>
+            </li>
+            <li>
+              <a class="card" href="exemples/indexPlus3.html">Plus 3</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </body>
+</html>
