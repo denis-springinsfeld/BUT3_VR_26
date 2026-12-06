@@ -14,6 +14,8 @@ WebGL / WebXR rendu sur écran ou dans le casque, suivi de la tête
 
 [Documentation A-Frame 1.8.0](https://aframe.io/docs/1.8.0/introduction/)
 
+[Page Web de vos démos A-Frame](https://denis-springinsfeld.github.io/BUT3_VR_26/)
+
 # 1. Le projet Vite + A-Frame
 
 ## 1.1 Initialisation du projet
