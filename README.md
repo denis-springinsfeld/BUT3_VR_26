@@ -1,4 +1,4 @@
-# A-Frame
+# A-Frame 1.8.0
 
 **A-Frame** est une couche déclarative basée sur le HTML, construite au-dessus de **three.js**, un moteur 3D pour navigateur. **three.js** s’appuie sur **WebGL** pour afficher les images grâce à la carte graphique et sur **WebXR** pour communiquer avec le casque.
 
