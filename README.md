@@ -18,13 +18,16 @@ WebGL / WebXR rendu sur écran ou dans le casque, suivi de la tête
 
 ## Sommaire
 
-- [1. Le projet Vite + A-Frame](#1-le-projet-vite--a-frame)
-- [2. A-Frame - Éléments de base](#2-a-frame---éléments-de-base)
-- [3. L'entité `<a-scene>` : fond et brouillard](#3-lentité-a-scene---latmosphère-burton--le-fond-et-le-brouillard)
-- [4. Les entités lumière et matériaux](#4-les-entités-lumière-et-matériaux)
-- [5. Importer un modèle 3D](#5-importer-un-modèle-3d)
-- [6. Animation](#6-animation)
-- [7. Le son spatialisé](#7-le-son-spatialisé)
+- **PARTIE 1 : Base A-Frame**
+
+  - [1. Le projet Vite + A-Frame](#1-le-projet-vite--a-frame)
+  - [2. A-Frame - Éléments de base](#2-a-frame---éléments-de-base)
+  - [3. L'entité `<a-scene>` : fond et brouillard](#3-lentité-a-scene---latmosphère-burton--le-fond-et-le-brouillard)
+  - [4. Les entités lumière et matériaux](#4-les-entités-lumière-et-matériaux)
+  - [5. Importer un modèle 3D](#5-importer-un-modèle-3d)
+  - [6. Animation](#6-animation)
+  - [7. Le son spatialisé](#7-le-son-spatialisé)
+
 - **PARTIE 2 : INTERACTIONS AVEC L’UTILISATEUR**
   - [8. La caméra et le rig](#8-la-caméra-et-le-rig)
   - [9. Interagir avec le regard](#9-interagir-avec-le-regard)
