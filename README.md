@@ -984,7 +984,7 @@ Comme pour les lumières (chapitre 4), A-Frame vous épargne une étape : tant q
 | `position="0 1.6 0"`                    | la hauteur des yeux (§2.2)              |
 | l'attribut `data-aframe-default-camera` | permet de la repérer dans l'Inspecteur  |
 
-Ouvrez l'Inspecteur (`Ctrl + Alt + I`) et cherchez, dans l'arbre de la scène, l'entité qui porte `data-aframe-default-camera`. Avec l'outil de translation de l'Inspecteur (touche **W**), déplacez-la : elle quitte l'origine, mais le couloir commence à z = 2 et s'étend vers -14, il faut donc l'amener là-bas pour y entrer. Remarquez aussi que cette caméra n'a pas de parent.
+Ouvrez l'Inspecteur (`Ctrl + Alt + I`) et cherchez, dans l'arbre de la scène, l'entité qui porte `data-aframe-default-camera`. Avec l'outil de translation de l'Inspecteur (touche **W**), déplacez-la.
 
 Dès que vous déclarez votre propre caméra, la caméra par défaut est retirée (vérifiez-le dans l'Inspecteur).
 
@@ -994,7 +994,16 @@ Dès que vous déclarez votre propre caméra, la caméra par défaut est retiré
 <a-entity camera look-controls position="0 1.6 0"></a-entity>
 ```
 
-La primitive `<a-camera>` existe aussi, mais elle embarque `look-controls` et `wasd-controls` d'office. Nous préférons `<a-entity camera …>` : chaque comportement est écrit en toutes lettres, ce qui servira au chapitre 9.
+La primitive `<a-camera>` existe aussi, mais elle embarque les contrôles `look-controls` et `wasd-controls`
+Par défaut, la caméra intègre `look-controls` et `wasd-controls`, pas `<a-entity camera …>`.
+Pour les désactiver :
+
+```html
+<a-camera
+  look-controls="enabled: false"
+  wasd-controls="enabled: false"
+></a-camera>
+```
 
 ## 8.3 Le composant `camera`
 
@@ -1011,16 +1020,7 @@ Dans l'Inspecteur, passez `fov` à 50 puis à 100. Avec 50, la scène paraît «
 > [!NOTE]
 > **En casque, `fov` et `zoom` n'ont aucun effet.** Le champ de vision est celui des lentilles du casque. Ces réglages ne comptent que sur écran.
 
-**`far` et brouillard.** Avec un brouillard exponentiel de densité 0.1, tout ce qui est à plus de 25 m est déjà invisible. Régler `far: 30` évite de dessiner des objets que personne ne verra : c'est un gain de performance gratuit.
-
-Par défaut, la caméra intègre `look-controls` et `wasd-controls`. Pour les désactiver :
-
-```html
-<a-camera
-  look-controls="enabled: false"
-  wasd-controls="enabled: false"
-></a-camera>
-```
+**`far` et brouillard.** Avec un brouillard exponentiel de densité 0.1, tout ce qui est à plus de 25 m est déjà invisible. Régler `far: 30` évite de dessiner des objets (au delas de 30 m) que personne ne verra : c'est un gain de performance gratuit.
 
 ## 8.4 Le rig : une caméra dans une entité parent
 
