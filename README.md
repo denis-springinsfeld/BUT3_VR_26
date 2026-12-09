@@ -663,6 +663,43 @@ Le modèle n’a pas votre échelle : les créateurs travaillent chacun avec leu
 
 Importez un modèle 3D de votre choix dans la scène. Vérifiez l’échelle et l’orientation dans l’Inspecteur, puis ajustez les valeurs de `scale` et `rotation` pour qu’il s’intègre correctement dans votre environnement.
 
+## 5.5 Mixines :
+
+Il est possible de créer des **mixines** pour réutiliser un ensemble de composants sur plusieurs entités. Une mixine est un élément `<a-mixin>` placé dans `<a-assets>` et référencé par `mixin="nom"` sur une entité.
+
+```html
+<a-scene
+  stats
+  background="color: #A61730"
+  fog="type: exponential; color: #A61730; density: 0.15"
+>
+  <!-- 1. On précharge le modèle 3D -->
+  <a-assets timeout="10000">
+    <a-asset-item id="plant-glb" src="../models/plant.glb"></a-asset-item>
+  </a-assets>
+
+  <!-- 2. On crée le mixin qui applique le modèle et ses réglages par défaut -->
+  <a-mixin id="plant" gltf-model="#plant-glb" scale="0.5 0.5 0.5"></a-mixin>
+
+  <!-- Seule lumière : ambiante blanche. Pas de direction = pas d'ombrage, on obtient des silhouettes unies. -->
+  <a-light type="ambient" color="#FFF" intensity="3.14"></a-light>
+
+  <!-- 3. On utilise le mixin pour créer plusieurs instances de l'plant -->
+  <a-entity mixin="plant" position="-3 0 -5"></a-entity>
+  <a-entity mixin="plant" position="0 0 -6" rotation="0 45 0"></a-entity>
+  <a-entity mixin="plant" position="3 0 -5" scale="0.8 0.8 0.8"></a-entity>
+
+  <!-- Sol -->
+  <a-plane
+    position="0 0 -15"
+    rotation="-90 0 0"
+    width="60"
+    height="60"
+    color="#62003A"
+  ></a-plane>
+</a-scene>
+```
+
 ---
 
 # 6. Animation
