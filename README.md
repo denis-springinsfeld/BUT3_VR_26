@@ -990,7 +990,7 @@ Par défaut, la caméra intègre `look-controls` et `wasd-controls`. Pour les d�
 </a-entity>
 ```
 
-- `#tete` : la caméra. Elle appartient à `look-controls` : c'est lui qui la fait tourner et, en casque, qui lui impose la position réelle de votre tête.
+- `#tete` : la caméra. Elle intègre `look-controls` : c'est lui qui la fait tourner et, en casque, qui lui impose la position réelle de votre tête.
 - `#rig` : une entité vide, posée **au sol**. C'est elle que l'on déplace pour déplacer le visiteur.
 
 **Pourquoi un rig ?**
@@ -1024,8 +1024,6 @@ Ce sujet n'impose pas les manettes : votre rig doit fonctionner **au regard**, c
 
 **Objectif.** Transformer « je regarde cet objet » en événements, puis s'en servir pour changer la couleur d'un cube et le faire léviter.
 
-L'exemple complet se trouve dans [exemples/index10.html](exemples/index10.html).
-
 ## 9.1 Principe : un rayon invisible
 
 Dans un casque autonome, pas de souris : le pointeur, c'est le **regard**. Deux composants collaborent.
@@ -1046,9 +1044,11 @@ Dans un casque autonome, pas de souris : le pointeur, c'est le **regard**. Deux 
          └─────┘
 ```
 
-## 9.2 Mise en place
+## 9.2 Le curseur : mise en place
 
-On place le curseur **dans la caméra** pour qu'il suive le regard :
+On place le curseur **dans la caméra** pour qu'il suive le regard. Le rayon du raycaster est dirigé vers l'avant de la caméra, et le curseur est un petit anneau qui se trouve juste devant les yeux.
+
+Voici un exemple minimaliste : un cube interactif et un rig avec caméra et curseur.
 
 ```html
 <!-- Le rayon du curseur ne vise que les objets de classe "cible". -->
