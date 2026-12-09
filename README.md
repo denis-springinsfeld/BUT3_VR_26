@@ -912,3 +912,239 @@ window.addEventListener("DOMContentLoaded", () => {
 > **Format des fichiers audio.** Privilégiez le format **`.mp3`** (universel) ou **`.ogg`** (très léger et idéal pour les boucles sans micro-blanc à la reprise). Évitez les fichiers `.wav` non compressés de plusieurs dizaines de mégaoctets qui ralentissent le chargement sur casque VR.
 
 ---
+
+# PARTIE 2 : INTERACTIONS AVEC L’UTILISATEUR
+
+Dans la partie 1, vous avez construit un décor : sol, lumières, brouillard, modèles, animations, sons. Mais le visiteur n'existait pas vraiment : il regardait autour de lui depuis une caméra qu'A-Frame avait installée à sa place.
+
+# 8. La caméra et le rig
+
+## 8.1 La caméra par défaut
+
+Comme pour les lumières (chapitre 4), A-Frame vous épargne une étape : tant que vous ne déclarez aucune caméra, il en injecte une.
+
+| Ce qu'A-Frame crée                      | Rôle                                    |
+| --------------------------------------- | --------------------------------------- |
+| une entité avec le composant `camera`   | le point de vue qui produit l'image     |
+| `look-controls`                         | tourner la tête (souris, doigt, casque) |
+| `wasd-controls`                         | avancer au clavier                      |
+| `position="0 1.6 0"`                    | la hauteur des yeux (§2.2)              |
+| l'attribut `data-aframe-default-camera` | permet de la repérer dans l'Inspecteur  |
+
+Ouvrez l'Inspecteur (`Ctrl + Alt + I`) et cherchez, dans l'arbre de la scène, l'entité qui porte `data-aframe-default-camera`. Avec l'outil de translation de l'Inspecteur (touche **W**), déplacez-la : elle quitte l'origine, mais le couloir commence à z = 2 et s'étend vers -14, il faut donc l'amener là-bas pour y entrer. Remarquez aussi que cette caméra n'a pas de parent.
+
+Dès que vous déclarez votre propre caméra, la caméra par défaut est retirée (vérifiez-le dans l'Inspecteur).
+
+## 8.2 Déclarer sa propre caméra
+
+```html
+<a-entity camera look-controls position="0 1.6 0"></a-entity>
+```
+
+La primitive `<a-camera>` existe aussi, mais elle embarque `look-controls` et `wasd-controls` d'office. Nous préférons `<a-entity camera …>` : chaque comportement est écrit en toutes lettres, ce qui servira au chapitre 9.
+
+## 8.3 Le composant `camera`
+
+| Propriété | Défaut  | Rôle                                                |
+| --------- | ------- | --------------------------------------------------- |
+| `active`  | `true`  | la caméra qui produit l'image (une seule à la fois) |
+| `fov`     | `80`    | angle de vision vertical, en degrés                 |
+| `near`    | `0.005` | en deçà de cette distance, rien n'est dessiné       |
+| `far`     | `10000` | au-delà de cette distance, rien n'est dessiné       |
+| `zoom`    | `1`     | grossissement                                       |
+
+Dans l'Inspecteur, passez `fov` à 50 puis à 100. Avec 50, la scène paraît « zoomée » et le couloir semble plus étroit. Avec 100, on a l'effet de tunnel d'un objectif grand-angle.
+
+> [!NOTE]
+> **En casque, `fov` et `zoom` n'ont aucun effet.** Le champ de vision est celui des lentilles du casque. Ces réglages ne comptent que sur écran.
+
+**`far` et brouillard.** Avec un brouillard exponentiel de densité 0.1, tout ce qui est à plus de 25 m est déjà invisible. Régler `far: 30` évite de dessiner des objets que personne ne verra : c'est un gain de performance gratuit.
+
+Par défaut, la caméra intègre `look-controls` et `wasd-controls`. Pour les désactiver :
+
+```html
+<a-camera
+  look-controls="enabled: false"
+  wasd-controls="enabled: false"
+></a-camera>
+```
+
+## 8.4 Le rig : une caméra dans une entité parent
+
+```html
+<a-entity id="rig" position="0 0 2">
+  <a-entity id="tete" camera look-controls position="0 1.6 0"></a-entity>
+</a-entity>
+```
+
+- `#tete` : la caméra. Elle appartient à `look-controls` : c'est lui qui la fait tourner et, en casque, qui lui impose la position réelle de votre tête.
+- `#rig` : une entité vide, posée **au sol**. C'est elle que l'on déplace pour déplacer le visiteur.
+
+**Pourquoi un rig ?**
+
+- en casque, la position de la caméra est imposée par le suivi de la tête : un `position` sur l'élément caméra serait écrasé ;
+- le rig reste « le point d'ancrage » : téléportation, travelling et limites de zone se règlent sur lui ;
+- tout ce qui doit suivre le visiteur (HUD, manettes...) devient enfant du rig ou de la tête.
+
+> [!NOTE]
+> À l'entrée en VR, A-Frame ramène la position locale de la caméra à `0 0 0` et applique la hauteur réelle donnée par le casque. Le `1.6` n'est donc qu'une valeur d'ordinateur.
+
+> [!WARNING]
+> **Ne cumulez pas les hauteurs.** Un rig à `y = 1.6` avec une caméra à `y = 1.6` donne des yeux à 3,2 m : le visiteur se sent géant. Le rig est au sol (`y = 0`), la caméra porte la hauteur des yeux.
+
+Dans l'Inspecteur, sélectionnez `#tete`. Sa `position` est `0 1.6 0` : c'est une position **locale**, relative au rig. Sélectionnez le rig et déplacez-le avec l'outil de translation (touche **W** de l'Inspecteur) : la caméra suit, car c'est son enfant.
+
+## 8.5 Se déplacer - Les contrôles intégrés
+
+| Composant       | Rôle                                                 | Réglages utiles                                                                      |
+| --------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `look-controls` | tourner la tête : glisser à la souris, doigt, casque | `pointerLockEnabled` (souris capturée, comme dans un jeu), `touchEnabled`, `enabled` |
+| `wasd-controls` | avancer au clavier (WASD ou flèches)                 | `acceleration` (65 par défaut), `fly` (`false`), `enabled`                           |
+
+`fly: false` garde le visiteur à hauteur constante, même s'il regarde vers le haut. Avec `fly: true`, il s'envole dans la direction du regard.
+
+Ce sujet n'impose pas les manettes : votre rig doit fonctionner **au regard**, ce qui suffit dans un casque autonome.
+
+---
+
+# 9. Interagir avec le regard
+
+**Objectif.** Transformer « je regarde cet objet » en événements, puis s'en servir pour changer la couleur d'un cube et le faire léviter.
+
+L'exemple complet se trouve dans [exemples/index10.html](exemples/index10.html).
+
+## 9.1 Principe : un rayon invisible
+
+Dans un casque autonome, pas de souris : le pointeur, c'est le **regard**. Deux composants collaborent.
+
+| Composant   | Rôle                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `raycaster` | envoie un rayon droit devant lui et dit quels objets il traverse (comme un laser)          |
+| `cursor`    | transforme ces intersections en événements : `mouseenter`, `mouseleave`, `click`, `fusing` |
+
+```
+        ● tête (caméra)
+         \
+          \   rayon (raycaster)
+           \
+            ▼
+         ┌─────┐
+         │cube │  ← mouseenter / fusing / click émis sur le cube
+         └─────┘
+```
+
+## 9.2 Mise en place
+
+On place le curseur **dans la caméra** pour qu'il suive le regard :
+
+```html
+<!-- Le rayon du curseur ne vise que les objets de classe "cible". -->
+<a-box id="cube" class="cible" position="0 1.6 -3" color="#f2754a"></a-box>
+
+<!-- Ici, le rig sert uniquement de point d'ancrage fixe au sol pour isoler
+     l'interaction au regard (on n'ajoute pas wasd-controls ni de téléportation). -->
+<a-entity id="rig" position="0 0 0">
+  <!-- Sur écran, les yeux sont à 1,6 m. En VR, le casque fournit la pose
+       de la tête : marcher physiquement déplace la caméra par rapport au rig.
+       La souris ou le doigt permettent seulement de regarder sur écran. -->
+  <a-entity id="tete" camera look-controls position="0 1.6 0">
+    <!-- Le curseur suit la caméra et vise vers l'avant.
+         Après 1,5 seconde de regard sur le cube, un clic est émis. -->
+    <a-entity
+      id="reticule"
+      cursor="fuse: true; fuseTimeout: 1500"
+      raycaster="objects: .cible; far: 8"
+      position="0 0 -1"
+      geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.02"
+      material="shader: flat; color: #ffffff"
+    ></a-entity>
+  </a-entity>
+</a-entity>
+```
+
+Le rétrécissement du réticule est ajouté au §9.4.
+
+| Réglage                  | Rôle                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `cursor="fuse: true"`    | le regard prolongé suffit à cliquer                                                      |
+| `fuseTimeout: 1500`      | durée (en ms) du regard avant le clic                                                    |
+| `raycaster="objects: …"` | **n'écoute que** les entités qui correspondent au sélecteur CSS (ici la classe `.cible`) |
+| `far: 8`                 | portée du rayon, en mètres                                                               |
+| `geometry` + `material`  | le réticule : un petit anneau, en `flat` pour qu'il ne dépende pas de la lumière         |
+
+Sur ordinateur, visez d'abord l'objet avec le réticule central avant de **cliquer à la souris** : pratique pour tester sans attendre le délai de 1,5 s.
+
+> [!WARNING]
+> **Sans la classe, rien ne se passe.** Le raycaster ne regarde que les entités sélectionnées par `objects`. Pour rendre un autre objet interactif, ajoutez-lui `cible`.
+
+**Déboguer le rayon.** Ajoutez temporairement `showLine: true` dans `raycaster="…"` : une ligne apparaît, vous voyez où le rayon va et s'il touche.
+
+## 9.3 Les événements
+
+| Événement    | Émis quand…                                         |
+| ------------ | --------------------------------------------------- |
+| `mouseenter` | le regard entre sur l'objet                         |
+| `mouseleave` | le regard quitte l'objet                            |
+| `fusing`     | le compte à rebours du regard commence              |
+| `click`      | le compte à rebours est terminé (ou clic de souris) |
+
+Ces événements sont émis **sur l'objet visé et sur le curseur**, et ils **remontent** vers les parents.
+
+## 9.4 Un retour visuel pendant le regard
+
+Un regard qui déclenche une action sans prévenir est frustrant, voire angoissant. Le réticule se rétrécit pendant le compte à rebours :
+
+```html
+<a-entity
+  id="reticule"
+  cursor="fuse: true; fuseTimeout: 1500"
+  raycaster="objects: .cible; far: 8"
+  position="0 0 -1"
+  geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.02"
+  material="shader: flat; color: #ffffff"
+  animation__attente="property: scale; from: 1 1 1; to: 0.3 0.3 0.3; dur: 1500; easing: linear; startEvents: fusing; pauseEvents: mouseleave"
+  animation__reset="property: scale; to: 1 1 1; dur: 150; startEvents: mouseleave; pauseEvents: fusing"
+></a-entity>
+```
+
+- `startEvents: fusing` lance le rétrécissement au début du regard ;
+- `pauseEvents: mouseleave` l'arrête si l'on détourne les yeux, puis `animation__reset` ramène le réticule à sa taille ;
+- `dur: 1500` doit correspondre à `fuseTimeout` : l'anneau est au plus petit exactement quand le clic part ;
+- les deux animations portent sur `scale` : chacune met l'autre en pause pour qu'elles ne se disputent pas la valeur, même si l'on vise à nouveau le cube pendant le retour à la taille initiale.
+
+## 9.5 Interactions sans JavaScript
+
+Dans l'exemple, les animations du cube réagissent au `click` émis après 1,5 seconde de regard, ou à un clic de souris. Si le regard quitte le cube, celui-ci redescend et retrouve sa couleur.
+
+```html
+<!-- Le rayon du curseur ne vise que les objets de classe "cible".
+     Après 1,5 seconde de regard, le curseur émet un clic sur le cube :
+     il change de couleur et monte. Un clic de souris fonctionne aussi.
+     En regardant ailleurs, il reprend sa couleur et sa position initiales.
+     pauseEvents évite que deux animations modifient la même propriété. -->
+<a-box
+  id="cube"
+  class="cible"
+  position="0 1.6 -3"
+  color="#f2754a"
+  animation__monter="property: position; to: 0 1.95 -3; dur: 1000; easing: easeInOutSine; startEvents: click; pauseEvents: mouseleave"
+  animation__descendre="property: position; to: 0 1.6 -3; dur: 1000; easing: easeInOutSine; startEvents: mouseleave; pauseEvents: click"
+  animation__couleur="property: material.color; to: #48c9b0; dur: 600; startEvents: click; pauseEvents: mouseleave"
+  animation__couleur_initiale="property: material.color; to: #f2754a; dur: 600; startEvents: mouseleave; pauseEvents: click"
+></a-box>
+```
+
+Ce que l'on obtient, **sans une ligne de JavaScript** :
+
+| Comportement                             | Mécanisme                                                            |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| le cube monte et change de couleur       | animations de `position` et `material.color` déclenchées par `click` |
+| le cube redescend et retrouve sa couleur | animations déclenchées par `mouseleave`                              |
+
+**Pourquoi pas de `from` ?** Les animations déclenchées par un événement partent de la valeur courante : si l'on quitte le cube pendant sa montée, la descente repart de là où il se trouvait, sans saut. De même, si le regard quitte le cube avant la fin des 1,5 seconde (sans déclencher `click`), `mouseleave` s'exécute quand même vers les valeurs initiales déjà atteintes, sans effet visible.
+
+**Pourquoi `pauseEvents` ?** Pour chaque propriété, l'animation déclenchée par `click` est mise en pause lorsque le regard quitte le cube. Inversement, celle déclenchée par `mouseleave` est mise en pause au prochain `click`.
+
+### La limite de cette approche
+
+Le HTML déclare ici des **réactions** aux événements : le clic lance les animations et le regard détourné les inverse. Pour un comportement qui dépend d'un état mémorisé — par exemple, une lampe qui s'allume au premier clic et s'éteint au suivant — il faut ajouter de la logique, par exemple dans un composant personnalisé.
